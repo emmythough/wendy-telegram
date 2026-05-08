@@ -27,19 +27,31 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
     if user_id not in sessions:
-        session = client.beta.managed_sessions.create(
-            agent_id=os.environ["WENDY_AGENT_ID"],
+        session = client.beta.sessions.create(
+            agent=os.environ["WENDY_AGENT_ID"],
             environment_id=os.environ["WENDY_ENV_ID"]
         )
         sessions[user_id] = session.id
 
-    response = client.beta.managed_sessions.events.create(
-        session_id=sessions[user_id],
-        type="user_message",
-        content=text
-    )
+    agent_reply = ""
+    with client.beta.sessions.events.stream(session_id=sessions[user_id]) as stream:
+        client.beta.sessions.events.send(
+            session_id=sessions[user_id],
+            events=[{
+                "type": "user.message",
+                "content": [{"type": "text", "text": text}]
+            }]
+        )
+        for event in stream:
+            if event.type == "agent.message":
+                for block in event.content:
+                    if block.type == "text":
+                        agent_reply += block.text
+            elif event.type == "session.status_idle":
+                break
 
-    await update.message.reply_text(response.content)
+    if agent_reply:
+        await update.message.reply_text(agent_reply)
 
 def main():
     app = ApplicationBuilder().token(os.environ["TELEGRAM_BOT_TOKEN"]).build()
