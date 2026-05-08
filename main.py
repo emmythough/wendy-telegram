@@ -47,7 +47,7 @@ def main():
     app.run_webhook(
         listen="0.0.0.0",
         port=int(os.environ.get("PORT", 8080)),
-        webhook_url=f"{os.environ['WEBHOOK_URL']}/webhook"
+        webhook_url=f"{os.environ.get('WEBHOOK_URL', os.environ.get('RENDER_EXTERNAL_URL', ''))}/webhook"
     )
 
 if __name__ == "__main__":
