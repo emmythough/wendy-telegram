@@ -18,6 +18,8 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_id = update.effective_user.id
     text = update.message.text
+    
+    print(f"Received message from {user_id}: {text}", flush=True)
 
     await context.bot.send_chat_action(
         chat_id=update.effective_chat.id,
@@ -47,6 +49,7 @@ def main():
     app.run_webhook(
         listen="0.0.0.0",
         port=int(os.environ.get("PORT", 8080)),
+        url_path="webhook",
         webhook_url=f"{os.environ.get('WEBHOOK_URL', os.environ.get('RENDER_EXTERNAL_URL', ''))}/webhook"
     )
 
